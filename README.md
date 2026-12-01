@@ -28,6 +28,7 @@ The repository includes Docker images for popular bioinformatics tools including
 
 | Tool | Description | Available Versions |
 |------|-------------|-------------------|
+| AlphaFold 3 | Biomolecular structure prediction (private image, weights not included) | 3.0.5, latest |
 | AnnotSV | Structural variant annotation | 3.4.4, latest |
 | ANNOVAR | Functional annotation of genetic variants | hg19, hg38, latest |
 | AWS CLI | Amazon Web Services command line interface | 2.27.49, latest |
@@ -107,6 +108,7 @@ Most images in this repository are built for both **linux/amd64** and **linux/ar
 
 The following images are only available for **linux/amd64** due to architecture-specific dependencies or compilation issues:
 
+- **AlphaFold 3** - CUDA/JAX GPU dependencies require x86 architecture
 - **BWA** - Contains x86-specific optimizations
 - **CellBender** - Deep learning dependencies require x86 architecture
 - **Cell Ranger** - Proprietary binary only available for x86

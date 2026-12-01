@@ -1,3 +1,4 @@
+alphafold3
 bwa
 clair3
 cellbender
