@@ -2,14 +2,10 @@
 
 This directory contains Docker images for [AlphaFold 3](https://github.com/google-deepmind/alphafold3), Google DeepMind's biomolecular structure prediction system, which predicts the joint 3D structure of proteins, nucleic acids, small molecules, ions, and modified residues from sequence and ligand inputs. Official documentation is in the [upstream repository](https://github.com/google-deepmind/alphafold3/tree/main/docs).
 
-## Distribution Notice
-
-**Pre-built AlphaFold 3 images are not publicly available.** Because of AlphaFold 3's license restrictions, we handle this image like [Cell Ranger](https://github.com/getwilds/wilds-docker-library/tree/main/cellranger): it is not publicly distributed through DockerHub or GitHub Container Registry (GHCR), and it is excluded from this repository's automated builds. WILDS keeps its copy in a private GHCR package. If you don't have access to that package, you can [build the image yourself](#building-the-image) from the Dockerfiles here.
-
 ## Available Versions
 
-- `latest` ( [Dockerfile](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/Dockerfile_latest) )
-- `3.0.5` ( [Dockerfile](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/Dockerfile_3.0.5) )
+- `latest` ( [Dockerfile](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/Dockerfile_latest) | [Vulnerability Report](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/CVEs_latest.md) )
+- `3.0.5` ( [Dockerfile](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/Dockerfile_3.0.5) | [Vulnerability Report](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3/CVEs_3.0.5.md) )
 
 ## Platform Availability
 
@@ -21,7 +17,7 @@ These Docker images are built from `nvidia/cuda:12.9.2-base-ubuntu24.04` and fol
 
 - AlphaFold 3 v3.0.5: Cloned from the upstream release tag into `/app/alphafold`
 - Python 3.12 with a [uv](https://docs.astral.sh/uv/) (v0.13.6) managed virtual environment at `/alphafold3_venv`, installed with `uv sync --frozen` so the dependency tree matches upstream's lockfile (JAX with CUDA 12 support, Haiku, RDKit, etc.)
-- HMMER 3.4 built from source (sha256-verified) with the upstream speedup patches (`jackhmmer_seq_limit`, `easel_fast_fasta_parsing`, `jackhmmer_parallel_fasta`), installed at `/hmmer`
+- HMMER 3.4 built from source (sha256-verified) with the upstream speedup patches (`jackhmmer_seq_limit`, `easel_fast_fasta_parsing`, `jackhmmer_parallel_fasta`), installed at `/hmmer` (license notices in `/hmmer/licenses`)
 - The chemical components database, generated at build time with `build_data`
 - The XLA settings recommended upstream (`XLA_FLAGS`, `XLA_PYTHON_CLIENT_PREALLOCATE`, `XLA_CLIENT_MEM_FRACTION`), tuned for folding up to 5,120 tokens on an A100 80 GB
 
@@ -70,73 +66,40 @@ DOI: 10.1038/s41586-024-07487-w
 
 **Publication:** https://doi.org/10.1038/s41586-024-07487-w
 
-## Building the Image
-
-The build needs no weights, databases, or build arguments. It downloads several GB of dependencies. Run it on an x86_64 machine if possible (building under emulation on Apple Silicon works but is slower).
-
-```bash
-# From the root of this repository
-docker build --platform linux/amd64 \
-  -t ghcr.io/<your-org>/alphafold3:3.0.5 \
-  -f alphafold3/Dockerfile_3.0.5 alphafold3/
-```
-
-### Hosting a Private Image
-
-To avoid rebuilding every time, push the image to a **private** container registry. WILDS maintainers use `getwilds` as the organization. Since CI skips this image, builds and pushes are manual.
-
-```bash
-# Authenticate with GHCR using the GitHub CLI
-gh auth refresh --scopes write:packages
-gh auth token | docker login ghcr.io -u USERNAME --password-stdin
-
-# Push the image
-docker push ghcr.io/<your-org>/alphafold3:3.0.5
-```
-
-> **Important:** After the first push, confirm that the package visibility is set to **private**.
-
 ## Usage
-
-The commands below use the private WILDS package, which requires authentication and access to the package. If you built your own image, substitute its name.
 
 ### Docker
 
 ```bash
-# Authenticate with GHCR (one-time setup)
-gh auth refresh --scopes read:packages
-gh auth token | docker login ghcr.io -u USERNAME --password-stdin
-
 # Pull the latest version
-docker pull ghcr.io/getwilds/alphafold3:latest
+docker pull getwilds/alphafold3:latest
 
 # Or pull a specific version
-docker pull ghcr.io/getwilds/alphafold3:3.0.5
+docker pull getwilds/alphafold3:3.0.5
+
+# Alternatively, pull from GitHub Container Registry
+docker pull ghcr.io/getwilds/alphafold3:latest
 ```
 
 ### Singularity/Apptainer
 
 ```bash
-# Store GHCR credentials (one-time setup per machine, requires Apptainer v1.1.0+)
-gh auth refresh --scopes read:packages
-apptainer remote login --username <your-github-username> docker://ghcr.io
-# When prompted for a password, paste the output of: gh auth token
-
 # Pull the latest version
-apptainer pull docker://ghcr.io/getwilds/alphafold3:latest
+apptainer pull docker://getwilds/alphafold3:latest
 
 # Or pull a specific version
-apptainer pull docker://ghcr.io/getwilds/alphafold3:3.0.5
-```
+apptainer pull docker://getwilds/alphafold3:3.0.5
 
-Storing credentials with `apptainer remote login` also lets WDL engines such as Sprocket and Cromwell pull the private image, since credential environment variables may not reach their execution environment.
+# Alternatively, pull from GitHub Container Registry
+apptainer pull docker://ghcr.io/getwilds/alphafold3:latest
+```
 
 ### Example Commands
 
 ```bash
 # Check that the image works (no GPU, weights, or databases needed)
 # Note: this prints the help text but exits with status 1
-docker run --rm ghcr.io/getwilds/alphafold3:3.0.5 python /app/alphafold/run_alphafold.py --help
+docker run --rm getwilds/alphafold3:3.0.5 python /app/alphafold/run_alphafold.py --help
 
 # Run a full prediction with Docker (GPU)
 docker run --rm --gpus all \
@@ -144,7 +107,7 @@ docker run --rm --gpus all \
   --volume $HOME/af_output:/root/af_output \
   --volume /path/to/model_parameters:/root/models \
   --volume /path/to/public_databases:/root/public_databases \
-  ghcr.io/getwilds/alphafold3:3.0.5 \
+  getwilds/alphafold3:3.0.5 \
   python /app/alphafold/run_alphafold.py \
   --json_path=/root/af_input/fold_input.json \
   --model_dir=/root/models \
@@ -157,7 +120,7 @@ apptainer exec --nv \
   --bind $HOME/af_output:/root/af_output \
   --bind /path/to/model_parameters:/root/models \
   --bind /path/to/public_databases:/root/public_databases \
-  docker://ghcr.io/getwilds/alphafold3:3.0.5 \
+  docker://getwilds/alphafold3:3.0.5 \
   python /app/alphafold/run_alphafold.py \
   --json_path=/root/af_input/fold_input.json \
   --model_dir=/root/models \
@@ -169,7 +132,7 @@ docker run --rm \
   --volume $HOME/af_input:/root/af_input \
   --volume $HOME/af_output:/root/af_output \
   --volume /path/to/public_databases:/root/public_databases \
-  ghcr.io/getwilds/alphafold3:3.0.5 \
+  getwilds/alphafold3:3.0.5 \
   python /app/alphafold/run_alphafold.py \
   --json_path=/root/af_input/fold_input.json \
   --db_dir=/root/public_databases \
@@ -191,6 +154,14 @@ The Dockerfile follows these main steps:
 6. Runs `uv sync --frozen --all-groups --no-editable`, then `uv run --no-sync build_data` (`--no-sync` keeps the install non-editable)
 7. Sets the XLA environment variables recommended upstream
 8. Smoke tests the install (`jackhmmer -h` and importing AlphaFold 3 and JAX)
+
+## Security Scanning and CVEs
+
+These images are regularly scanned for vulnerabilities using Docker Scout. However, due to the nature of bioinformatics software and their dependencies, some Docker images may contain components with known vulnerabilities (CVEs).
+
+**Use at your own risk**: While we strive to minimize security issues, these images are primarily designed for research and analytical workflows in controlled environments.
+
+For the latest security information about this image, please check the `CVEs_*.md` files in [this directory](https://github.com/getwilds/wilds-docker-library/blob/main/alphafold3), which are automatically updated through our GitHub Actions workflow. If a particular vulnerability is of concern, please file an [issue](https://github.com/getwilds/wilds-docker-library/issues) in the GitHub repo citing which CVE you would like to be addressed.
 
 ## Source Repository
 

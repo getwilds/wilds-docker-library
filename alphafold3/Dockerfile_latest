@@ -70,12 +70,17 @@ RUN cp /app/alphafold/docker/*.patch /hmmer_build/ \
   && patch -d /hmmer_build -p0 -i easel_fast_fasta_parsing.patch \
   && patch -d /hmmer_build -p0 -i jackhmmer_parallel_fasta.patch
 
-# Build HMMER.
+# Build HMMER. The license files are kept in the image because the HMMER license
+# requires binary redistributions to include its notice.
 WORKDIR /hmmer_build/hmmer-3.4
 RUN ./configure --prefix /hmmer \
   && make -j \
   && make install \
-  && make -C easel install
+  && make -C easel install \
+  && mkdir -p /hmmer/licenses \
+  && cp LICENSE /hmmer/licenses/HMMER_LICENSE \
+  && cp easel/LICENSE /hmmer/licenses/EASEL_LICENSE \
+  && cp libdivsufsort/COPYING /hmmer/licenses/LIBDIVSUFSORT_COPYING
 
 # Remove the HMMER build tree and move to the AlphaFold 3 source directory.
 WORKDIR /app/alphafold

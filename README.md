@@ -28,7 +28,7 @@ The repository includes Docker images for popular bioinformatics tools including
 
 | Tool | Description | Available Versions |
 |------|-------------|-------------------|
-| AlphaFold 3 | Biomolecular structure prediction (private image, weights not included) | 3.0.5, latest |
+| AlphaFold 3 | Biomolecular structure prediction (weights not included) | 3.0.5, latest |
 | AnnotSV | Structural variant annotation | 3.4.4, latest |
 | ANNOVAR | Functional annotation of genetic variants | hg19, hg38, latest |
 | AWS CLI | Amazon Web Services command line interface | 2.27.49, latest |
