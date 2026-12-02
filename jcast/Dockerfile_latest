@@ -15,14 +15,7 @@ LABEL org.opencontainers.image.licenses=MIT
 # Set the shell option to fail if any command in a pipe fails
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Installing build dependencies needed to compile pomegranate C extensions,
-# then installing jcast, then removing build dependencies to minimize image size
-RUN apt-get update \
-  && GCC_VERSION=$(apt-cache policy gcc | grep Candidate | awk '{print $2}') \
-  && GPP_VERSION=$(apt-cache policy g++ | grep Candidate | awk '{print $2}') \
-  && apt-get install -y --no-install-recommends \
-  gcc="${GCC_VERSION}" \
-  g++="${GPP_VERSION}" \
-  && pip install --no-cache-dir scikit-learn==1.6.1 jcast==0.3.5 \
-  && apt-get purge -y --auto-remove gcc g++ \
-  && rm -rf /var/lib/apt/lists/*
+# JCAST 0.4.0 is a pure-Python wheel and no longer depends on pomegranate or
+# scikit-learn, so no compiler toolchain is needed
+RUN pip install --no-cache-dir jcast==0.4.0 \
+  && jcast --help > /dev/null
