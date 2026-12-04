@@ -1,6 +1,6 @@
 # Vulnerability Report for getwilds/jcast:0.4.0
 
-Report generated on 2026-12-03 00:40:05 PST
+Report generated on 2026-12-04 15:45:59 PST
 
 ## Platform Coverage
 
@@ -11,9 +11,9 @@ This vulnerability scan covers the **linux/amd64** platform. While this image al
 | Severity | Count |
 |----------|-------|
 | 🔴 Critical | 0 |
-| 🟠 High | 2 |
-| 🟡 Medium | 8 |
-| 🟢 Low | 30 |
+| 🟠 High | 5 |
+| 🟡 Medium | 7 |
+| 🟢 Low | 40 |
 | ⚪ Unknown | 1 |
 
 ## 🐳 Base Image
@@ -23,9 +23,9 @@ This vulnerability scan covers the **linux/amd64** platform. While this image al
 | Severity | Count |
 |----------|-------|
 | 🔴 Critical | 0 |
-| 🟠 High | 2 |
-| 🟡 Medium | 8 |
-| 🟢 Low | 30 |
+| 🟠 High | 5 |
+| 🟡 Medium | 7 |
+| 🟢 Low | 40 |
 
 ## 🔄 Recommendations
 
@@ -35,10 +35,10 @@ This vulnerability scan covers the **linux/amd64** platform. While this image al
 <summary>📋 Raw Docker Scout Output</summary>
 
 ```text
-Target             │  getwilds/jcast:0.4.0-amd64  │    0C     2H     8M    30L     1?  
-   digest           │  c9b89179f12a                        │                                    
- Base image         │  python:3.11-slim                    │    0C     2H     8M    30L     1?  
- Updated base image │  python:3.12-slim                    │    0C     0H     7M    29L     1?  
+Target             │  getwilds/jcast:0.4.0-amd64  │    0C     5H     7M    40L     1?  
+   digest           │  4302d2dc2d12                        │                                    
+ Base image         │  python:3.11-slim                    │    0C     5H     7M    40L     1?  
+ Updated base image │  python:3.12-slim                    │    0C     3H     6M    39L     1?  
                     │                                      │           -2     -1     -1         
 
 Policy status  FAILED  (3/7 policies met)
@@ -48,7 +48,7 @@ Health score  D  (50%)
 ────────┼────────────────────────────────────────────────┼─────────────────────────────
  !      │ Image runs as the root user                    │                             
  !      │ Copyleft licensed packages found               │    367 packages             
- !      │ Fixable critical or high vulnerabilities found │    0C     2H     0M     0L  
+ !      │ Fixable critical or high vulnerabilities found │    0C     5H     0M     0L  
  ✓      │ No high-profile vulnerabilities                │    0C     0H     0M     0L  
  ✓      │ No outdated base images                        │                             
  ✓      │ No unapproved base images                      │    0 deviations             
