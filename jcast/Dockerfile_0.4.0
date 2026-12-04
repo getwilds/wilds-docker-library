@@ -1,0 +1,21 @@
+
+# Using Python base image
+FROM python:3.11-slim
+
+# Adding labels for the GitHub Container Registry
+LABEL org.opencontainers.image.title="jcast"
+LABEL org.opencontainers.image.description="Docker image for the use of JCAST for alternative splicing proteomics in Fred Hutch OCDO's WILDS"
+LABEL org.opencontainers.image.version="0.4.0"
+LABEL org.opencontainers.image.authors="wilds@fredhutch.org"
+LABEL org.opencontainers.image.url=https://ocdo.fredhutch.org/
+LABEL org.opencontainers.image.documentation=https://getwilds.org/
+LABEL org.opencontainers.image.source=https://github.com/getwilds/wilds-docker-library
+LABEL org.opencontainers.image.licenses=MIT
+
+# Set the shell option to fail if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# JCAST 0.4.0 is a pure-Python wheel and no longer depends on pomegranate or
+# scikit-learn, so no compiler toolchain is needed
+RUN pip install --no-cache-dir jcast==0.4.0 \
+  && jcast --help > /dev/null
