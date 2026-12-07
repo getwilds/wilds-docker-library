@@ -1,0 +1,37 @@
+# Using Python base image (upstream tests against Python 3.11)
+FROM python:3.11-slim
+
+# Adding labels for the GitHub Container Registry
+LABEL org.opencontainers.image.title="multisusie"
+LABEL org.opencontainers.image.description="Docker image for MultiSuSiE multi-ancestry fine-mapping in Fred Hutch OCDO's WILDS"
+LABEL org.opencontainers.image.version="1.0"
+LABEL org.opencontainers.image.authors="wilds@fredhutch.org"
+LABEL org.opencontainers.image.url=https://ocdo.fredhutch.org/
+LABEL org.opencontainers.image.documentation=https://getwilds.org/
+LABEL org.opencontainers.image.source=https://github.com/getwilds/wilds-docker-library
+LABEL org.opencontainers.image.licenses=MIT
+
+# Set the shell option to fail if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Upstream publishes no releases, tags, or PyPI package, so pin to a commit
+# (version 1.0 according to its pyproject.toml)
+ARG MULTISUSIE_COMMIT=a89e091d45297d983118438f116c3eb5bc1219ed
+
+# Installing MultiSuSiE and its dependencies (numpy<2 follows upstream's
+# environment.yml, which notes that it uses less memory), then running the
+# upstream example as a smoke test before removing the source tree
+WORKDIR /tmp/build
+RUN python -c "import urllib.request; urllib.request.urlretrieve('https://github.com/jordanero/MultiSuSiE/archive/${MULTISUSIE_COMMIT}.tar.gz', 'multisusie.tar.gz')" \
+  && mkdir MultiSuSiE \
+  && tar -xzf multisusie.tar.gz -C MultiSuSiE --strip-components=1 \
+  && pip install --no-cache-dir \
+    numpy==1.26.4 \
+    scipy==1.17.1 \
+    numba==0.68.1 \
+    tqdm==4.70.1 \
+    ./MultiSuSiE \
+  && python MultiSuSiE/examples/example_for_install_script.py \
+  && rm -rf /tmp/build
+
+WORKDIR /data
