@@ -69,6 +69,7 @@ The repository includes Docker images for popular bioinformatics tools including
 | MEGAHIT | Ultra-fast metagenome assembler | 1.2.9, latest |
 | mosdepth | Fast sequencing coverage depth calculator | 0.3.14, latest |
 | MultiQC | Multi-sample QC report aggregator | 1.33, latest |
+| MultiSuSiE | Multi-ancestry statistical fine-mapping | 1.0, latest |
 | Ollama | LLM inference server with WDL tooling | 0.21.0, latest |
 | Picard | Sequence data manipulation | 3.1.1, latest |
 | PopV | Consensus cell-type annotation for scRNA-seq | 0.6.1, latest |
