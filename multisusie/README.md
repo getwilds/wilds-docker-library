@@ -22,6 +22,7 @@ These Docker images are built from the Python 3.11 slim image and include:
 - SciPy v1.17.1: Optimization and statistics routines
 - Numba v0.68.1: Just-in-time compilation
 - tqdm v4.70.1: Progress bars
+- curl: Downloading scripts at runtime, as done in WILDS WDL Library workflows
 
 The images are designed to be minimal and focused on MultiSuSiE with its essential dependencies. MultiSuSiE is a Python library with no command-line interface, so you use it from your own Python scripts. pandas and Jupyter, which upstream uses for its example notebook, are not included.
 
@@ -131,10 +132,11 @@ The Dockerfile follows these main steps:
 
 1. Uses Python 3.11 slim as the base image
 2. Adds metadata labels for documentation and attribution
-3. Downloads the MultiSuSiE source at a pinned commit
-4. Installs MultiSuSiE and pinned dependencies via pip with `--no-cache-dir`
-5. Runs the upstream example script as a smoke test
-6. Removes the downloaded source and sets `/data` as the working directory
+3. Installs curl with a pinned version
+4. Downloads the MultiSuSiE source at a pinned commit
+5. Installs MultiSuSiE and pinned dependencies via pip with `--no-cache-dir`
+6. Runs the upstream example script as a smoke test
+7. Removes the downloaded source and sets `/data` as the working directory
 
 ## Security Scanning and CVEs
 
