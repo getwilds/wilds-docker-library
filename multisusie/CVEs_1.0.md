@@ -1,6 +1,6 @@
 # Vulnerability Report for getwilds/multisusie:1.0
 
-Report generated on 2026-12-07 17:32:28 PST
+Report generated on 2026-12-07 20:57:13 PST
 
 ## Platform Coverage
 
@@ -13,7 +13,7 @@ This vulnerability scan covers the **linux/amd64** platform. While this image al
 | 🔴 Critical | 0 |
 | 🟠 High | 5 |
 | 🟡 Medium | 7 |
-| 🟢 Low | 40 |
+| 🟢 Low | 63 |
 | ⚪ Unknown | 1 |
 
 ## 🐳 Base Image
@@ -35,8 +35,8 @@ This vulnerability scan covers the **linux/amd64** platform. While this image al
 <summary>📋 Raw Docker Scout Output</summary>
 
 ```text
-Target             │  getwilds/multisusie:1.0-amd64  │    0C     5H     7M    40L     1?  
-   digest           │  82d6973e667c                           │                                    
+Target             │  getwilds/multisusie:1.0-amd64  │    0C     5H     7M    63L     1?  
+   digest           │  0c51af5e6fc1                           │                                    
  Base image         │  python:3.11-slim                       │    0C     5H     7M    40L     1?  
  Updated base image │  python:3.12-slim                       │    0C     3H     6M    39L     1?  
                     │                                         │           -2     -1     -1         
@@ -47,7 +47,7 @@ Health score  D  (50%)
  Status │                     Policy                     │           Results           
 ────────┼────────────────────────────────────────────────┼─────────────────────────────
  !      │ Image runs as the root user                    │                             
- !      │ Copyleft licensed packages found               │    364 packages             
+ !      │ Copyleft licensed packages found               │    440 packages             
  !      │ Fixable critical or high vulnerabilities found │    0C     5H     0M     0L  
  ✓      │ No high-profile vulnerabilities                │    0C     0H     0M     0L  
  ✓      │ No outdated base images                        │                             
