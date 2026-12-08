@@ -13,6 +13,7 @@ These Docker images are built from the Python 3.12 slim image and include:
 
 - GWASLab v4.2.1: A toolkit for standardizing, harmonizing, quality controlling, and visualizing GWAS summary statistics
 - Its full dependency stack (pandas, numpy, scipy, matplotlib, seaborn, pysam, polars, and others), installed automatically via pip
+- curl (with CA certificates): for downloading files over HTTP(S) within workflows
 
 The images are designed to be minimal and focused on GWASLab with its essential dependencies.
 
@@ -96,10 +97,11 @@ The Dockerfile follows these main steps:
 
 1. Uses Python 3.12 slim as the base image
 2. Adds metadata labels for documentation and attribution
-3. Temporarily installs `build-essential` so pip can compile dependencies without prebuilt wheels for the target platform (e.g. scikit-allel on arm64)
-4. Installs GWASLab and its dependencies via pip with a pinned version
+3. Installs `curl` and `ca-certificates`, and temporarily installs `build-essential` so pip can compile dependencies without prebuilt wheels for the target platform (e.g. scikit-allel on arm64)
+4. Installs GWASLab and its dependencies via pip with a pinned version (`pyarrow` is also pinned, since newer releases are incompatible with the `numpy<2` that GWASLab requires)
 5. Verifies the installation by importing the package and printing its version
 6. Removes `build-essential` and apt caches to keep the image minimal
+7. Verifies that `curl` is still available after the cleanup
 
 ## Security Scanning and CVEs
 
