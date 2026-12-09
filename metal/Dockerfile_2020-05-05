@@ -1,0 +1,62 @@
+# Build stage: compile METAL from source
+FROM ubuntu:24.04 AS builder
+
+# Set the shell option to fail if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Installing build prerequisites
+RUN apt-get update \
+  && BE_VERSION=$(apt-cache policy build-essential | grep Candidate | awk '{print $2}') \
+  && CMAKE_VERSION=$(apt-cache policy cmake | grep Candidate | awk '{print $2}') \
+  && WGET_VERSION=$(apt-cache policy wget | grep Candidate | awk '{print $2}') \
+  && CA_VERSION=$(apt-cache policy ca-certificates | grep Candidate | awk '{print $2}') \
+  && ZLIB1G_VERSION=$(apt-cache policy zlib1g-dev | grep Candidate | awk '{print $2}') \
+  && apt-get install -y --no-install-recommends \
+  build-essential="${BE_VERSION}" \
+  cmake="${CMAKE_VERSION}" \
+  wget="${WGET_VERSION}" \
+  ca-certificates="${CA_VERSION}" \
+  zlib1g-dev="${ZLIB1G_VERSION}" \
+  && rm -rf /var/lib/apt/lists/*
+
+# Pulling and extracting METAL source code
+RUN wget -q https://github.com/statgen/METAL/archive/refs/tags/2020-05-05.tar.gz \
+  && tar -xzf 2020-05-05.tar.gz
+
+# Building and installing METAL
+WORKDIR /METAL-2020-05-05/build
+RUN cmake -DCMAKE_BUILD_TYPE=Release .. \
+  && make -j"$(nproc)" \
+  && install -m 0755 metal/metal /usr/local/bin/metal
+WORKDIR /
+RUN rm -rf /METAL-2020-05-05 2020-05-05.tar.gz
+
+# Final stage: minimal runtime image
+FROM ubuntu:24.04
+
+# Adding labels for the GitHub Container Registry
+LABEL org.opencontainers.image.title="metal"
+LABEL org.opencontainers.image.description="Docker image for the use of METAL in Fred Hutch OCDO's WILDS"
+LABEL org.opencontainers.image.version="2020-05-05"
+LABEL org.opencontainers.image.authors="wilds@fredhutch.org"
+LABEL org.opencontainers.image.url=https://ocdo.fredhutch.org/
+LABEL org.opencontainers.image.documentation=https://getwilds.org/
+LABEL org.opencontainers.image.source=https://github.com/getwilds/wilds-docker-library
+LABEL org.opencontainers.image.licenses=MIT
+
+# Set the shell option to fail if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Installing runtime dependencies only
+RUN apt-get update \
+  && ZLIB1G_VERSION=$(apt-cache policy zlib1g | grep Candidate | awk '{print $2}') \
+  && apt-get install -y --no-install-recommends \
+  zlib1g="${ZLIB1G_VERSION}" \
+  && rm -rf /var/lib/apt/lists/*
+
+# Copy the compiled METAL binary from the build stage
+COPY --from=builder /usr/local/bin/metal /usr/local/bin/metal
+
+# Smoke test to verify METAL runs on target architecture
+# (METAL reads commands from stdin; an empty script exits cleanly)
+RUN echo "QUIT" | metal
