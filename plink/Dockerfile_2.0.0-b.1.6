@@ -1,0 +1,59 @@
+# Using the Ubuntu base image
+FROM ubuntu:24.04
+
+# Adding labels for the GitHub Container Registry
+LABEL org.opencontainers.image.title="plink"
+LABEL org.opencontainers.image.description="Docker image for PLINK 2, whole-genome association toolset, in Fred Hutch OCDO's WILDS"
+LABEL org.opencontainers.image.version="2.0.0-b.1.6"
+LABEL org.opencontainers.image.authors="wilds@fredhutch.org"
+LABEL org.opencontainers.image.url=https://ocdo.fredhutch.org/
+LABEL org.opencontainers.image.documentation=https://getwilds.org/
+LABEL org.opencontainers.image.source=https://github.com/getwilds/wilds-docker-library
+LABEL org.opencontainers.image.licenses=MIT
+
+# Set the shell option to fail if any command in a pipe fails
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+
+# Set environment for non-interactive installs
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install download and extraction utilities
+RUN apt-get update \
+  && WGET_VERSION=$(apt-cache policy wget | grep Candidate | awk '{print $2}') \
+  && CA_CERTS_VERSION=$(apt-cache policy ca-certificates | grep Candidate | awk '{print $2}') \
+  && UNZIP_VERSION=$(apt-cache policy unzip | grep Candidate | awk '{print $2}') \
+  && apt-get install -y --no-install-recommends \
+  wget="${WGET_VERSION}" \
+  ca-certificates="${CA_CERTS_VERSION}" \
+  unzip="${UNZIP_VERSION}" \
+  && rm -rf /var/lib/apt/lists/*
+
+# Download the official pre-built PLINK 2 binaries (stable build v2.0.0-b.1.6) and verify checksums.
+# Both the AVX2-optimized and baseline x86_64 builds are installed; a small wrapper picks the
+# right one at runtime so that plink2 also works on CPUs/emulators without AVX2.
+ENV PLINK2_VERSION=2.0.0-b.1.6
+RUN mkdir -p /usr/local/lib/plink2 /tmp/plink2 \
+  && wget -q -O /tmp/plink2/avx2.zip \
+  "https://github.com/chrchang/plink-ng/releases/download/v${PLINK2_VERSION}/plink2_linux_avx2.zip" \
+  && wget -q -O /tmp/plink2/x86_64.zip \
+  "https://github.com/chrchang/plink-ng/releases/download/v${PLINK2_VERSION}/plink2_linux_x86_64.zip" \
+  && echo "3cda9cb3b010cecaf0c06b0185c02e2a6624fe226c928624398c17b837335408  /tmp/plink2/avx2.zip" | sha256sum -c - \
+  && echo "49de9a7976df188323a4219d94d9857550364de96abf6fba4cab36449b340d8a  /tmp/plink2/x86_64.zip" | sha256sum -c - \
+  && unzip -q -p /tmp/plink2/avx2.zip plink2 > /usr/local/lib/plink2/plink2_avx2 \
+  && unzip -q -p /tmp/plink2/x86_64.zip plink2 > /usr/local/lib/plink2/plink2_x86_64 \
+  && chmod +x /usr/local/lib/plink2/plink2_avx2 /usr/local/lib/plink2/plink2_x86_64 \
+  && printf '%s\n' \
+  '#!/bin/bash' \
+  'if grep -qm1 -w avx2 /proc/cpuinfo 2>/dev/null; then' \
+  '  exec /usr/local/lib/plink2/plink2_avx2 "$@"' \
+  'else' \
+  '  exec /usr/local/lib/plink2/plink2_x86_64 "$@"' \
+  'fi' > /usr/local/bin/plink2 \
+  && chmod +x /usr/local/bin/plink2 \
+  && rm -rf /tmp/plink2
+
+# Set default working directory
+WORKDIR /data
+
+# Smoke test to verify PLINK 2 was installed correctly
+RUN plink2 --version

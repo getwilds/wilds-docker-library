@@ -71,6 +71,7 @@ The repository includes Docker images for popular bioinformatics tools including
 | MultiQC | Multi-sample QC report aggregator | 1.33, latest |
 | Ollama | LLM inference server with WDL tooling | 0.21.0, latest |
 | Picard | Sequence data manipulation | 3.1.1, latest |
+| PLINK | Whole-genome association and population genetics toolset | 2.0.0-b.1.6, latest |
 | PopV | Consensus cell-type annotation for scRNA-seq | 0.6.1, latest |
 | python-dl | Python deep learning environment | 1.0, latest |
 | python-utils | General-purpose Python scientific computing environment | 0.1.0, latest |
@@ -121,6 +122,7 @@ The following images are only available for **linux/amd64** due to architecture-
 - **Manta** - x86-specific build requirements
 - **MEGAHIT** - x86-specific build optimizations
 - **mosdepth** - x86-specific build optimizations
+- **PLINK** - Upstream only provides x86_64 Linux binaries
 - **PopV** - Deep learning dependency compilation issues on ARM64
 - **python-dl** - Build resource constraints for multi-platform builds
 - **rMATS-turbo** - Build dependencies not compatible with ARM64

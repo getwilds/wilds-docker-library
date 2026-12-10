@@ -16,6 +16,7 @@ hisat2
 manta
 megahit
 mosdepth
+plink
 popv
 python-dl
 rmats-turbo
